@@ -105,7 +105,7 @@ enum EnglishHeteronymResolver {
   // The surface token remains `lead`; only its dictionary lookup becomes
   // `led`, which derives the dialect-safe phonemes instead of duplicating IPA.
   private static let leadMetalRightContexts: Set<String> = [
-    "acid", "alloy", "alloys", "battery", "batteries", "bullet", "bullets",
+    "acid", "alloy", "alloys", "azide", "battery", "batteries", "bullet", "bullets",
     "concentration", "concentrations", "contamination", "dust", "exposure",
     "glaze", "ingot", "ingots", "level", "levels", "metal",
     "nitrate", "nitrates", "ore", "oxide",
@@ -196,6 +196,7 @@ enum EnglishHeteronymResolver {
         previousWord: previousWord,
         wordBeforePrevious: wordBeforePrevious,
         adjacentWord: adjacentWord,
+        precedingAdjacentWord: precedingAdjacentWord,
         followingWords: followingWords,
         isHyphenatedToFollowingWord: isHyphenatedToFollowingWord(tokens, at: index)
       ) {
@@ -295,6 +296,7 @@ enum EnglishHeteronymResolver {
     previousWord: String?,
     wordBeforePrevious: String?,
     adjacentWord: String?,
+    precedingAdjacentWord: String? = nil,
     followingWords: [String] = [],
     isHyphenatedToFollowingWord: Bool = false
   ) -> String? {
@@ -315,6 +317,19 @@ enum EnglishHeteronymResolver {
     guard !hasUsableVerbTag || (hasListEvidence && endsMaterialList) else { return nil }
 
     if let adjacentWord, leadMetalRightContexts.contains(adjacentWord) {
+      return "led"
+    }
+    // An airborne lead investigator is a role. Require the modified noun
+    // to end here or take a predicate, as in "airborne lead would travel".
+    if precedingAdjacentWord == "airborne",
+       adjacentWord == nil || ["is", "was", "can", "could", "may", "might", "will", "would"].contains(adjacentWord) {
+      return "led"
+    }
+    // A complete predicate names the substance. A role such as "the lead
+    // is a neurotoxin researcher" has a different predicate head.
+    if adjacentWord == "is" || adjacentWord == "was",
+       followingWords.dropFirst().starts(with: ["a", "neurotoxin"]),
+       followingWords.count == 3 || ["that", "which"].contains(followingWords[3]) {
       return "led"
     }
     if isHyphenatedToFollowingWord, followingWords.first == "based" {

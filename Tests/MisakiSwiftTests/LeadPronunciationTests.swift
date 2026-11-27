@@ -10,6 +10,12 @@ struct LeadPronunciationTests {
   @Test func leadPronunciationFollowsMaterialContext() throws {
     let materialContexts = [
       Self.reportedSentence,
+      "Lead azide was present in the sample.",
+      "The lab identified degraded lead azide.",
+      "Lead is a neurotoxin.",
+      "Lead is a neurotoxin that accumulates in the body.",
+      "They indicated that airborne lead would travel southwest.",
+      "The team sampled airborne lead.",
       "The crew removed lead paint.",
       "The pipe was made of lead.",
       "The sample contains lead.",
@@ -23,6 +29,10 @@ struct LeadPronunciationTests {
     ]
     let otherContexts = [
       "They will lead the team.",
+      "They lead azide research.",
+      "The lead is a neurotoxin researcher.",
+      "The airborne lead investigator spoke.",
+      "Once airborne, lead the formation.",
       "Take the lead.",
       "The lead author spoke.",
       "The sales lead called.",
