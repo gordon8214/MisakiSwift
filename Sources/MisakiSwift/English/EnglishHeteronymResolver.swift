@@ -319,10 +319,9 @@ enum EnglishHeteronymResolver {
     if let adjacentWord, leadMetalRightContexts.contains(adjacentWord) {
       return "led"
     }
-    // An airborne lead investigator is a role. Require the modified noun
-    // to end here or take a predicate, as in "airborne lead would travel".
-    if precedingAdjacentWord == "airborne",
-       adjacentWord == nil || ["is", "was", "can", "could", "may", "might", "will", "would"].contains(adjacentWord) {
+    if precedingAdjacentWord == "airborne", !isHyphenatedToFollowingWord,
+       !["my", "your", "our", "his", "her", "its", "their"].contains(wordBeforePrevious),
+       isAirborneMaterialContext(adjacentWord, followingWords) {
       return "led"
     }
     // A complete predicate names the substance. A role such as "the lead
@@ -381,6 +380,16 @@ enum EnglishHeteronymResolver {
       }
     }
     return nil
+  }
+
+  // "Airborne lead" can end a material reference, but a role can take the
+  // same auxiliary ("the airborne lead will coordinate"). Require a verb
+  // describing how material moves before assigning the metal vowel there.
+  private static func isAirborneMaterialContext(_ adjacent: String?, _ following: [String]) -> Bool {
+    guard let adjacent else { return true }
+    guard ["can", "could", "may", "might", "will", "would"].contains(adjacent),
+          let action = following.dropFirst().first else { return false }
+    return ["disperse", "drift", "settle", "spread", "travel"].contains(action)
   }
 
   private static func hasBareMaterialLeftContext(_ previous: String?, _ beforePrevious: String?) -> Bool {
