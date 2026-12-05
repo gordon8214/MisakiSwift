@@ -82,6 +82,7 @@ final class Lexicon {
     let ubers = british ? "ˈuːbəz" : "ˈubəɹz"
     let donald = british ? "dˈɒnᵊld" : "dˈɑnəld"
     let ronald = british ? "ɹˈɒnᵊld" : "ɹˈɑnəld"
+    let immature = british ? "ˌɪməʧˈʊə" : "ˌɪməʧˈʊɹ"
 
     return [
       // Measured before: fiancé → US fiˈɑŋk, GB fɪˈaŋk;
@@ -127,6 +128,13 @@ final class Lexicon {
       // case, while the ordinary all-caps fallback reaches the same entries.
       "donald": donald,
       "ronald": ronald,
+      // Prefer the affricated variants listed by Cambridge for both dialects.
+      // The upstream family used US t / GB tj (immature: ˌɪmətˈʊɹ /
+      // ˌɪmətjˈʊə). Keep each vowel and stress, and use the ʧ that gold
+      // already uses in mature, maturity and prematurity.
+      "immature": immature,
+      "immaturely": immature + "li",
+      "immaturity": british ? "ˌɪməʧˈʊəɹɪti" : "ˌɪməʧˈʊɹəɾi",
       // The cosponsor family lacks a base entry and its silver `cosponsoring`
       // is US kˈɑspənsəɹɪŋ / GB kˈɒspənsəɹɪŋ. Copy the measured
       // co-sponsor/co-sponsoring/co-sponsorship readings, including stress,
