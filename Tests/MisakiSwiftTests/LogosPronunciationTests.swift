@@ -1,0 +1,41 @@
+import Testing
+@testable import MisakiSwift
+
+struct LogosPronunciationTests {
+  @Test(arguments: [false, true])
+  func logosReadsAsThePluralOfLogoInBrandingContexts(british: Bool) throws {
+    let g2p = try EnglishG2P(british: british, requireRemoteFrontendParity: true)
+    let logo = british ? "lˈQɡQ" : "lˈOɡO"
+    let plural = logo + "z"
+    let greek = british ? "lˈɒɡɒs" : "lˈOɡˌOs"
+
+    for spelling in ["logos", "Logos", "LOGOS", "logoes", "logos'", "logos’", "logo's"] {
+      #expect(g2p.phonemize(text: spelling).0 == plural, "\(spelling)")
+    }
+    for sentence in [
+      "The company logos are on the website.",
+      "Company Logos",
+      "They designed two logos.",
+      "One of the logos is blue.",
+      "The company logos, ethos, and culture are documented.",
+      "The Greek logos were printed yesterday.",
+      "Visit logos.com."
+    ] {
+      #expect(g2p.phonemize(text: sentence).0.contains(plural), "\(sentence)")
+    }
+    for sentence in [
+      "The Logos became flesh.",
+      "The logos of reason.",
+      "Logos in rhetoric",
+      "The Stoic logos",
+      "Aristotle taught ethos, pathos, and logos.",
+      "Logos, ethos, and pathos",
+      "Logos Bible Software",
+      "lógos"
+    ] {
+      #expect(g2p.phonemize(text: sentence).0.contains(greek), "\(sentence)")
+    }
+    #expect(g2p.phonemize(text: "logo").0 == logo)
+    #expect(g2p.phonemize(text: "[logos](/bˈæk/)").0 == "bˈæk")
+  }
+}

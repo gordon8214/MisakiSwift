@@ -35,14 +35,21 @@ final class Lexicon {
     var rawGolds = DataResourcesUtil.loadGold(british: british)
     for key in Lexicon.truncatedCompoundGolds(british: british) { rawGolds.removeValue(forKey: key) }
     rawGolds.merge(Lexicon.supplementalGolds(british: british)) { _, supplement in supplement }
-    // Gold `demos` only records the Greek noun (US dˈimˌɑs / GB dˈiːmɒs).
-    // Preserve it under the Greek spellings and let `stem_s` derive the ordinary
-    // inflection of gold `demo` (US dˈɛmOz / GB dˈɛmQz, as in `demoes`).
+    // These entries describe the Greek nouns: `demos` is US dˈimˌɑs / GB
+    // dˈiːmɒs and `Logos` is US lˈOɡˌOs / GB lˈɒɡɒs. Index them under
+    // marked spellings so `stem_s` can derive the everyday inflections of
+    // `demo` (dˈɛmOz / dˈɛmQz) and `logo` (lˈOɡOz / lˈQɡQz), matching
+    // the existing readings of `demoes` and `logoes`.
     if let greekDemos = rawGolds.removeValue(forKey: "demos") {
       rawGolds["dēmos"] = greekDemos
       rawGolds["dêmos"] = greekDemos
     }
-    let rawSilvers = DataResourcesUtil.loadSilver(british: british)
+    if let greekLogos = rawGolds.removeValue(forKey: "Logos") {
+      rawGolds["lógos"] = greekLogos
+    }
+    var rawSilvers = DataResourcesUtil.loadSilver(british: british)
+    // Silver also carries the Greek `logos`; leaving it would beat stemming.
+    rawSilvers.removeValue(forKey: "logos")
     // The ordinals of the two largest powers an `Int` holds. Gold has "millionth",
     // "billionth" and "trillionth"; without these a cardinal that names its
     // quadrillion has an ordinal that is spelled letter by letter.

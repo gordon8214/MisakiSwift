@@ -100,8 +100,10 @@ enum EnglishHeteronymResolver {
   private static let wearAndTearLeftContext = ("wear", "and")
 
   private static let demosClassicalModifiers: Set<String> = ["athenian", "attic"]
-  private static let demosSingularAgreement: Set<String> = ["is", "was", "has", "does"]
-  private static let demosPluralAgreement: Set<String> = ["are", "were", "have", "do"]
+  private static let logosClassicalModifiers: Set<String> = ["divine", "heraclitean", "stoic"]
+  private static let rhetoricalAppeals: Set<String> = ["ethos", "pathos"]
+  private static let singularAgreement: Set<String> = ["is", "was", "has", "does"]
+  private static let pluralAgreement: Set<String> = ["are", "were", "have", "do"]
 
   // Gold `lead` has only the guide/leader reading, while gold `led` is the
   // metal vowel in both dialects. POS cannot distinguish those noun senses,
@@ -304,26 +306,48 @@ enum EnglishHeteronymResolver {
     followingWords: [String] = [],
     isHyphenatedToFollowingWord: Bool = false
   ) -> String? {
-    switch word.lowercased() {
-    case "demos":
-      // The Greek noun and proper names can take singular agreement. POS
-      // alone cannot distinguish the senses: spaCy tags both "Steam demos"
-      // and a surname NNP, and can tag the Greek collective as plural.
+    let lowercaseWord = word.lowercased()
+    switch lowercaseWord {
+    case "demos", "logos":
+      let greekSpelling = lowercaseWord == "demos" ? "dēmos" : "lógos"
+      // The Greek nouns and proper names can take singular agreement. POS
+      // alone cannot distinguish the senses: spaCy can tag "Steam demos"
+      // as a proper noun and the Athenian collective as plural.
       // Use agreement only at the start of a clause. In "one of the demos is
       // ready", the verb agrees with "one", and "demos" is still plural.
       if previousWord == nil || (previousWord == "the" && wordBeforePrevious == nil),
-         let adjacentWord, demosSingularAgreement.contains(adjacentWord) {
-        return "dēmos"
+         let adjacentWord, singularAgreement.contains(adjacentWord) {
+        return greekSpelling
       }
-      if let adjacentWord, demosPluralAgreement.contains(adjacentWord) {
+      if let adjacentWord, pluralAgreement.contains(adjacentWord) {
         return nil
       }
-      if precedingAdjacentWord.map(demosClassicalModifiers.contains) == true
-        || (precedingAdjacentWord == "greek" && pennTag == "NN")
-        || (adjacentWord == "of" && followingWords.dropFirst().first == "athens") {
-        return "dēmos"
+      if precedingAdjacentWord == "greek", pennTag == "NN" {
+        return greekSpelling
       }
-      return nil
+      if lowercaseWord == "demos" {
+        if precedingAdjacentWord.map(demosClassicalModifiers.contains) == true
+          || (adjacentWord == "of" && followingWords.dropFirst().first == "athens") {
+          return greekSpelling
+        }
+        return nil
+      }
+      if precedingAdjacentWord.map(logosClassicalModifiers.contains) == true
+        || (previousWord == "and" && wordBeforePrevious.map(rhetoricalAppeals.contains) == true)
+        || (word == "Logos" && (adjacentWord == "bible" || adjacentWord == "software")) {
+        return greekSpelling
+      }
+      if adjacentWord == nil,
+         followingWords.starts(with: ["ethos", "and", "pathos"])
+          || followingWords.starts(with: ["pathos", "and", "ethos"]) {
+        return greekSpelling
+      }
+      switch (adjacentWord, followingWords.dropFirst().first) {
+      case ("and", "pathos"), ("of", "reason"), ("in", "rhetoric"), ("became", "flesh"):
+        return greekSpelling
+      default:
+        return nil
+      }
     case "lead":
       break
     default:
