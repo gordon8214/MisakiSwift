@@ -100,8 +100,9 @@ enum EnglishHeteronymResolver {
   private static let wearAndTearLeftContext = ("wear", "and")
 
   private static let demosClassicalModifiers: Set<String> = ["athenian", "attic"]
-  private static let logosClassicalModifiers: Set<String> = ["divine", "heraclitean", "stoic"]
-  private static let rhetoricalAppeals: Set<String> = ["ethos", "pathos"]
+  private static let logosClassicalModifiers: Set<String> = ["divine", "greek", "heraclitean", "stoic"]
+  private static let logosClassicalPeers: Set<String> = ["ethos", "mythos", "pathos"]
+  private static let rhetoricalAppeals: Set<String> = ["appeal", "appealed", "appealing", "appeals"]
   private static let singularAgreement: Set<String> = ["is", "was", "has", "does"]
   private static let pluralAgreement: Set<String> = ["are", "were", "have", "do"]
 
@@ -333,8 +334,14 @@ enum EnglishHeteronymResolver {
         return nil
       }
       if precedingAdjacentWord.map(logosClassicalModifiers.contains) == true
-        || (previousWord == "and" && wordBeforePrevious.map(rhetoricalAppeals.contains) == true)
+        || (previousWord == "and" && wordBeforePrevious.map(logosClassicalPeers.contains) == true)
+        || (precedingAdjacentWord == "to" && wordBeforePrevious.map(rhetoricalAppeals.contains) == true)
         || (word == "Logos" && (adjacentWord == "bible" || adjacentWord == "software")) {
+        return greekSpelling
+      }
+      // The scriptural noun can end a clause as the complement of a copula.
+      if word == "Logos", previousWord == "the", adjacentWord == nil,
+         wordBeforePrevious == "is" || wordBeforePrevious == "was" {
         return greekSpelling
       }
       if adjacentWord == nil,
@@ -343,7 +350,10 @@ enum EnglishHeteronymResolver {
         return greekSpelling
       }
       switch (adjacentWord, followingWords.dropFirst().first) {
-      case ("and", "pathos"), ("of", "reason"), ("in", "rhetoric"), ("became", "flesh"):
+      case ("and", "pathos"), ("of", "reason"), ("in", "philosophy"), ("in", "rhetoric"),
+        ("in", "theology"), ("became", "flesh"):
+        return greekSpelling
+      case ("took", "human") where followingWords.dropFirst(2).first == "form":
         return greekSpelling
       default:
         return nil

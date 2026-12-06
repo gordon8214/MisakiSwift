@@ -25,10 +25,17 @@ struct LogosPronunciationTests {
     }
     for sentence in [
       "The Logos became flesh.",
+      "The Logos took human form.",
+      "In the beginning was the Logos.",
+      "The Greek logos.",
       "The logos of reason.",
       "Logos in rhetoric",
+      "Logos in philosophy",
+      "Logos in theology",
       "The Stoic logos",
       "Aristotle taught ethos, pathos, and logos.",
+      "Aristotle appeals to logos.",
+      "She contrasted mythos and logos.",
       "Logos, ethos, and pathos",
       "Logos Bible Software",
       "lógos"
