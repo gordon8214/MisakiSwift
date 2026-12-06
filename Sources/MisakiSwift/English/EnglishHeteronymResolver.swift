@@ -100,6 +100,7 @@ enum EnglishHeteronymResolver {
   private static let wearAndTearLeftContext = ("wear", "and")
 
   private static let demosClassicalModifiers: Set<String> = ["athenian", "attic"]
+  private static let logosBrandingModifiers: Set<String> = ["brand", "company", "corporate"]
   private static let logosClassicalModifiers: Set<String> = ["divine", "greek", "heraclitean", "stoic"]
   private static let logosClassicalPeers: Set<String> = ["ethos", "mythos", "pathos"]
   private static let rhetoricalAppeals: Set<String> = ["appeal", "appealed", "appealing", "appeals"]
@@ -311,6 +312,16 @@ enum EnglishHeteronymResolver {
     switch lowercaseWord {
     case "demos", "logos":
       let greekSpelling = lowercaseWord == "demos" ? "dēmos" : "lógos"
+      if lowercaseWord == "logos" {
+        if precedingAdjacentWord.map(logosBrandingModifiers.contains) == true {
+          return nil
+        }
+        // A coordinated list can take a plural verb even though `logos`
+        // itself names just one appeal: "ethos, pathos, and logos are".
+        if previousWord == "and", wordBeforePrevious.map(logosClassicalPeers.contains) == true {
+          return greekSpelling
+        }
+      }
       // The Greek nouns and proper names can take singular agreement. POS
       // alone cannot distinguish the senses: spaCy can tag "Steam demos"
       // as a proper noun and the Athenian collective as plural.
@@ -334,9 +345,8 @@ enum EnglishHeteronymResolver {
         return nil
       }
       if precedingAdjacentWord.map(logosClassicalModifiers.contains) == true
-        || (previousWord == "and" && wordBeforePrevious.map(logosClassicalPeers.contains) == true)
         || (precedingAdjacentWord == "to" && wordBeforePrevious.map(rhetoricalAppeals.contains) == true)
-        || (word == "Logos" && (adjacentWord == "bible" || adjacentWord == "software")) {
+        || (word.first?.isUppercase == true && (adjacentWord == "bible" || adjacentWord == "software")) {
         return greekSpelling
       }
       // The scriptural noun can end a clause as the complement of a copula.
@@ -351,7 +361,7 @@ enum EnglishHeteronymResolver {
       }
       switch (adjacentWord, followingWords.dropFirst().first) {
       case ("and", "pathos"), ("of", "reason"), ("in", "philosophy"), ("in", "rhetoric"),
-        ("in", "theology"), ("became", "flesh"):
+        ("in", "theology"), ("became", "flesh"), ("bible", "software"):
         return greekSpelling
       case ("took", "human") where followingWords.dropFirst(2).first == "form":
         return greekSpelling

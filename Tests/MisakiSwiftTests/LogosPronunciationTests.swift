@@ -18,6 +18,8 @@ struct LogosPronunciationTests {
       "They designed two logos.",
       "One of the logos is blue.",
       "The company logos, ethos, and culture are documented.",
+      "The company logos in philosophy textbooks are tiny.",
+      "Corporate logos in theology textbooks are rare.",
       "The Greek logos were printed yesterday.",
       "Visit logos.com."
     ] {
@@ -34,10 +36,12 @@ struct LogosPronunciationTests {
       "Logos in theology",
       "The Stoic logos",
       "Aristotle taught ethos, pathos, and logos.",
+      "Ethos, pathos, and logos are the three modes of persuasion.",
       "Aristotle appeals to logos.",
       "She contrasted mythos and logos.",
       "Logos, ethos, and pathos",
       "Logos Bible Software",
+      "LOGOS BIBLE SOFTWARE",
       "lógos"
     ] {
       #expect(g2p.phonemize(text: sentence).0.contains(greek), "\(sentence)")
