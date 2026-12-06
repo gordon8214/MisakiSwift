@@ -99,6 +99,10 @@ enum EnglishHeteronymResolver {
   // before borrowing the verb tag solely to select the intended phonemes.
   private static let wearAndTearLeftContext = ("wear", "and")
 
+  private static let demosClassicalModifiers: Set<String> = ["athenian", "attic"]
+  private static let demosSingularAgreement: Set<String> = ["is", "was", "has", "does"]
+  private static let demosPluralAgreement: Set<String> = ["are", "were", "have", "do"]
+
   // Gold `lead` has only the guide/leader reading, while gold `led` is the
   // metal vowel in both dialects. POS cannot distinguish those noun senses,
   // so use the token alias seam for positive lexical evidence of the element.
@@ -300,7 +304,31 @@ enum EnglishHeteronymResolver {
     followingWords: [String] = [],
     isHyphenatedToFollowingWord: Bool = false
   ) -> String? {
-    guard word.lowercased() == "lead" else { return nil }
+    switch word.lowercased() {
+    case "demos":
+      // The Greek noun and proper names can take singular agreement. POS
+      // alone cannot distinguish the senses: spaCy tags both "Steam demos"
+      // and a surname NNP, and can tag the Greek collective as plural.
+      // Use agreement only at the start of a clause. In "one of the demos is
+      // ready", the verb agrees with "one", and "demos" is still plural.
+      if previousWord == nil || (previousWord == "the" && wordBeforePrevious == nil),
+         let adjacentWord, demosSingularAgreement.contains(adjacentWord) {
+        return "dēmos"
+      }
+      if let adjacentWord, demosPluralAgreement.contains(adjacentWord) {
+        return nil
+      }
+      if precedingAdjacentWord.map(demosClassicalModifiers.contains) == true
+        || (precedingAdjacentWord == "greek" && pennTag == "NN")
+        || (adjacentWord == "of" && followingWords.dropFirst().first == "athens") {
+        return "dēmos"
+      }
+      return nil
+    case "lead":
+      break
+    default:
+      return nil
+    }
 
     let hasListEvidence: Bool
     if let previousWord, let wordBeforePrevious {
